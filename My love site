@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love Portfolio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: #111;
+      color: white;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .cover {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)),
+        url('https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1400&q=80') center/cover no-repeat;
+      padding: 20px;
+    }
+
+    .cover-content {
+      background: rgba(0, 0, 0, 0.35);
+      padding: 30px 24px;
+      border-radius: 20px;
+      backdrop-filter: blur(6px);
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .cover h1 {
+      font-size: clamp(2rem, 5vw, 4rem);
+      margin-bottom: 14px;
+      letter-spacing: 1px;
+    }
+
+    .cover p {
+      font-size: 1.1rem;
+      margin-bottom: 24px;
+      color: #f3f3f3;
+    }
+
+    .press-btn {
+      border: none;
+      background: #ff4f81;
+      color: white;
+      font-size: 1.1rem;
+      padding: 14px 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+      box-shadow: 0 8px 24px rgba(255, 79, 129, 0.35);
+    }
+
+    .press-btn:hover {
+      transform: scale(1.05);
+      background: #ff2f6c;
+    }
+
+    .upload-panel {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .upload-panel label {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .upload-panel input {
+      display: none;
+    }
+
+    .portfolio-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      display: none;
+      z-index: 1000;
+      overflow-y: auto;
+      padding: 40px 20px 60px;
+    }
+
+    .portfolio-overlay.active {
+      display: block;
+    }
+
+    .close-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 1100;
+      border: none;
+      background: #ffffff;
+      color: #111;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      font-size: 1.4rem;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(255,255,255,0.2);
+    }
+
+    .message {
+      text-align: center;
+      font-size: clamp(1.8rem, 4vw, 3.4rem);
+      font-weight: bold;
+      margin: 40px auto 35px;
+      color: #fff;
+      max-width: 900px;
+      line-height: 1.2;
+      text-shadow: 0 0 18px rgba(255,255,255,0.18);
+    }
+
+    .gallery {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 18px;
+    }
+
+    .photo-card {
+      overflow: hidden;
+      border-radius: 18px;
+      background: #1b1b1b;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+      min-height: 280px;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .photo-card:hover img {
+      transform: scale(1.05);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #ddd;
+      font-size: 1rem;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .cover-content {
+        padding: 24px 18px;
+      }
+
+      .upload-panel {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .upload-panel label {
+        width: 100%;
+        max-width: 280px;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <section class="cover" id="coverSection">
+    <div class="cover-content">
+      <h1>My Love Portfolio</h1>
+      <p>Add a front cover image and your special photos, then press the button.</p>
+
+      <button class="press-btn" id="openPortfolioBtn">Press Me</button>
+
+      <div class="upload-panel">
+        <label>
+          Upload Front Cover Image
+          <input type="file" id="coverUpload" accept="image/*" />
+        </label>
+
+        <label>
+          Upload Portfolio Photos
+          <input type="file" id="galleryUpload" accept="image/*" multiple />
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <div class="portfolio-overlay" id="portfolioOverlay">
+    <button class="close-btn" id="closePortfolioBtn">&times;</button>
+
+    <div class="message">I love you always and forever</div>
+
+    <div class="gallery" id="gallery">
+      <!-- Photos appear here -->
+    </div>
+
+    <div class="empty-state" id="emptyState">
+      No portfolio photos added yet.
+    </div>
+  </div>
+
+  <script>
+    const coverUpload = document.getElementById("coverUpload");
+    const galleryUpload = document.getElementById("galleryUpload");
+    const coverSection = document.getElementById("coverSection");
+    const gallery = document.getElementById("gallery");
+    const emptyState = document.getElementById("emptyState");
+    const openPortfolioBtn = document.getElementById("openPortfolioBtn");
+    const closePortfolioBtn = document.getElementById("closePortfolioBtn");
+    const portfolioOverlay = document.getElementById("portfolioOverlay");
+
+    let uploadedPhotos = [];
+
+    coverUpload.addEventListener("change", function (event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        coverSection.style.background =
+          `linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.55)), url('${e.target.result}') center/cover no-repeat`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    galleryUpload.addEventListener("change", function (event) {
+      const files = Array.from(event.target.files);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          uploadedPhotos.push(e.target.result);
+          renderGallery();
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    function renderGallery() {
+      gallery.innerHTML = "";
+
+      if (uploadedPhotos.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      uploadedPhotos.forEach(src => {
+        const card = document.createElement("div");
+        card.className = "photo-card";
+
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "Portfolio photo";
+
+        card.appendChild(img);
+        gallery.appendChild(card);
+      });
+    }
+
+    openPortfolioBtn.addEventListener("click", function () {
+      portfolioOverlay.classList.add("active");
+    });
+
+    closePortfolioBtn.addEventListener("click", function () {
+      portfolioOverlay.classList.remove("active");
+    });
+
+    portfolioOverlay.addEventListener("click", function (e) {
+      if (e.target === portfolioOverlay) {
+        portfolioOverlay.classList.remove("active");
+      }
+    });
+  </script>
+
+</body>
+</html>
